@@ -33,6 +33,31 @@ works the same in Angular, React, Vue, Svelte, Node.js or a plain `<script type=
 | `pnpm check:package` | Checks the published package with publint and Are The Types Wrong |
 | `pnpm verify`        | Everything above, in the order CI runs it                         |
 
+## Pipeline
+
+| Workflow        | What it runs                                                                                                                                                 |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ci.yml`        | Format, lint, typecheck, tests with coverage, build and package checks on Node 22, 24, 26; then SonarQube Cloud analysis and quality gate                    |
+| `security.yml`  | CodeQL and Semgrep (SAST), Trivy (dependencies, secrets, config), dependency review; daily on `main`                                                         |
+| `release.yml`   | Changesets version PR; on merge, `pnpm verify`, publish to npm with Trusted Publishing and provenance, CycloneDX SBOM and attestations on the GitHub Release |
+| `scorecard.yml` | OpenSSF Scorecard, weekly                                                                                                                                    |
+
+All third-party actions are pinned by commit SHA; Dependabot keeps them current.
+
+## One-time setup for each new library
+
+1. Create the repository from this template, then in `package.json` set `name`, `description`
+   and `keywords`, and remove `"private": true`.
+2. **SonarQube Cloud**: import the repository, set the quality gate to the Rosetta gate, add the
+   `SONAR_TOKEN` repository secret, and check `sonar.projectKey` and `sonar.organization` in
+   `sonar-project.properties`.
+3. **npm**: publish the first version once from your machine (`npm publish --access public`), then in
+   the package settings on npmjs.com add a Trusted Publisher: this repository, workflow `release.yml`.
+   After that no npm token is needed anywhere.
+4. **GitHub settings**: enable private vulnerability reporting, secret scanning with push protection,
+   Dependabot alerts, and a branch protection rule on `main` (pull request and review required,
+   all checks required, signed commits, linear history, no force pushes).
+
 ## Rules for library code
 
 - No framework imports and no Node.js built-ins in `src/`: ESLint blocks both.
