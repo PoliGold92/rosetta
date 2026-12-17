@@ -1,89 +1,70 @@
-# Rosetta
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="Library banner: replace docs/assets/banner.svg" width="100%" />
+</p>
 
-> One codebase, every framework.
+<p align="center">
+  <a href="https://www.npmjs.com/package/rosetta-template"><img alt="npm version" src="https://img.shields.io/npm/v/rosetta-template?color=7c5cff&label=npm" /></a>
+  <a href="https://github.com/PoliGold92/rosetta/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/PoliGold92/rosetta/actions/workflows/ci.yml/badge.svg" /></a>
+  <a href="https://sonarcloud.io/project/overview?id=PoliGold92_rosetta"><img alt="Quality gate" src="https://sonarcloud.io/api/project_badges/measure?project=PoliGold92_rosetta&metric=alert_status" /></a>
+  <img alt="types included" src="https://img.shields.io/badge/types-included-3178c6" />
+  <a href="./LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue" /></a>
+</p>
 
-Rosetta is the template every framework-agnostic library in this family starts from.
-A Rosetta library is plain TypeScript with no dependency on Angular, React or any other
-framework, published to npm as dual ESM + CommonJS with full type definitions, so it
-works the same in Angular, React, Vue, Svelte, Node.js or a plain `<script type="module">`.
+<p align="center">
+  <a href="https://poligold92.github.io/rosetta/"><strong>Live playground</strong></a> ·
+  <a href="#install">Install</a> · <a href="#use-it-in-your-framework">Examples</a> · <a href="#api">API</a>
+</p>
 
-## Create a new library
+---
 
-1. On GitHub, click **Use this template** and create the new repository.
-2. In `package.json`, set `name`, `description`, `keywords` and the repository URLs,
-   and remove `"private": true`.
-3. Replace the example in `src/` with your code, keeping every public export in `src/index.ts`.
-4. Run `pnpm install` and `pnpm verify`.
+> **Template.** This is the Rosetta starter for framework-agnostic libraries. Every library made from it must ship a README and a documentation site like the reference one: [eu-identifiers](https://github.com/PoliGold92/eu-identifiers). Replace this block and everything marked `Replace`.
 
-## Requirements
-
-- Node.js 26 LTS for development (see `.nvmrc`); published packages support Node.js 22+.
-- pnpm 10, through Corepack: `corepack enable`.
-
-## Scripts
-
-| Script               | What it does                                                      |
-| -------------------- | ----------------------------------------------------------------- |
-| `pnpm build`         | Builds `dist/` with tsdown: ESM, CJS, `.d.ts` and source maps     |
-| `pnpm test`          | Runs the Vitest suite                                             |
-| `pnpm test:coverage` | Runs tests with V8 coverage; fails below 90%                      |
-| `pnpm lint`          | ESLint with typescript-eslint `strictTypeChecked`                 |
-| `pnpm format`        | Formats every file with Prettier                                  |
-| `pnpm typecheck`     | Type-checks the library and the config files                      |
-| `pnpm check:package` | Checks the published package with publint and Are The Types Wrong |
-| `pnpm verify`        | Everything above, in the order CI runs it                         |
-
-## Pipeline
-
-| Workflow        | What it runs                                                                                                                                                 |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `ci.yml`        | Format, lint, typecheck, tests with coverage, build and package checks on Node 22, 24, 26; then SonarQube Cloud analysis and quality gate                    |
-| `security.yml`  | CodeQL and Semgrep (SAST), Trivy (dependencies, secrets, config), dependency review; daily on `main`                                                         |
-| `release.yml`   | Changesets version PR; on merge, `pnpm verify`, publish to npm with Trusted Publishing and provenance, CycloneDX SBOM and attestations on the GitHub Release |
-| `scorecard.yml` | OpenSSF Scorecard, weekly                                                                                                                                    |
-
-All third-party actions are pinned by commit SHA; Dependabot keeps them current.
-
-## One-time setup for each new library
-
-1. Create the repository from this template, then in `package.json` set `name`, `description`
-   and `keywords`, and remove `"private": true`.
-2. **SonarQube Cloud**: import the repository, set the quality gate to the Rosetta gate, add the
-   `SONAR_TOKEN` repository secret, and check `sonar.projectKey` and `sonar.organization` in
-   `sonar-project.properties`.
-3. **npm**: publish the first version once from your machine (`npm publish --access public`), then in
-   the package settings on npmjs.com add a Trusted Publisher: this repository, workflow `release.yml`.
-   After that no npm token is needed anywhere.
-4. **GitHub settings**: enable private vulnerability reporting, secret scanning with push protection,
-   Dependabot alerts, and a branch protection rule on `main` (pull request and review required,
-   all checks required, signed commits, linear history, no force pushes).
-
-## Rules for library code
-
-- No framework imports and no Node.js built-ins in `src/`: ESLint blocks both.
-- No side effects at import time (`"sideEffects": false`), so bundlers can tree-shake.
-- Every exported function has an explicit return type and a TSDoc comment.
-- Commits follow [Conventional Commits](https://www.conventionalcommits.org), enforced by commitlint.
-
-## Using a Rosetta library from a framework
-
-The example in `src/emitter.ts` is a typed event emitter. Frameworks adapt it in a few lines:
+One paragraph: what the library does, for whom, and the single sentence that makes someone choose it. Then a code block that shows it in five lines.
 
 ```ts
-// React
-const count = useSyncExternalStore(
-  (notify) => emitter.on('changed', notify),
-  () => store.count,
-);
+import { createEmitter } from 'rosetta-template';
+
+const emitter = createEmitter<{ saved: { id: string } }>();
+emitter.on('saved', ({ id }) => console.log(id));
+emitter.emit('saved', { id: '42' });
 ```
 
-```ts
-// Angular
-const saved$ = new Observable<{ id: string }>((subscriber) =>
-  emitter.on('saved', (payload) => subscriber.next(payload)),
-);
+## Why
+
+Three to six bullets, each a benefit and not a feature. Add an `[!IMPORTANT]` note for the main limitation, stated honestly.
+
+## Install
+
+```sh
+npm install rosetta-template
 ```
 
-## License
+## Use it in your framework
 
-[MIT](./LICENSE)
+One collapsible block each for Angular, React and Vue (and Node.js when it applies), with code that compiles.
+
+## API
+
+Every export with signature, result type, one example and the failure behaviour.
+
+## How we know it is right
+
+Describe the test strategy and any independent reference used. Numbers, not adjectives.
+
+## Security and supply chain
+
+Provenance, SBOM, scanners, link to `SECURITY.md`.
+
+## Roadmap, contributing, license
+
+Keep an honest checklist. Link `CONTRIBUTING.md`. State the license.
+
+## Documentation site checklist
+
+- [ ] `site/src/site.config.ts` filled in (name, tagline, features, install, examples, API, FAQ)
+- [ ] `site/src/playground.ts` calls the real library
+- [ ] `docs/assets/banner.svg` and `site/public/favicon.svg` replaced
+- [ ] GitHub Pages enabled, source "GitHub Actions"
+- [ ] Opens in light and dark, keyboard works, `prefers-reduced-motion` respected
+
+Run the site locally with `pnpm site:dev`. The pipeline and the one-time setup (Sonar, npm Trusted Publishing, Pages, branch protection) are in [docs/SETUP.md](./docs/SETUP.md).
