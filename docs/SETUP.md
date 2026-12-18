@@ -75,9 +75,11 @@ Checks that bit us before, so do them up front:
   `npm publish --access public --provenance=false` (provenance only works from CI). If the
   `prepublishOnly` script fails on untracked local files, run the checks yourself and add
   `--ignore-scripts`.
-- **Staged publishing**: if npm staged publishing is on for the package, a CI publish only
-  stages the version. Approve it with 2FA in the "Staged Packages" tab on npmjs.com (or
-  `npm stage approve <id>`); until then the version is not public even though the job is green.
+- **npm shows `0.0.0-stage`**: npm creates this placeholder version on its own when a package is
+  first published. It is harmless and never `latest`; deprecate it with
+  `npm deprecate "<name>@0.0.0-stage" "placeholder"`. A publish from `release.yml` goes live
+  without an approval step (only `npm stage publish` stages a version). The registry can take a few
+  minutes to show a new version after the job is green, so check again before worrying.
 - **Licences**: dependency review only allows permissive licences, and that includes
   devDependencies. Do not add MPL, GPL or similar tools, even for tests (for example `axe-core` is
   MPL-2.0). Pick a permissive alternative or write the check yourself.
