@@ -65,6 +65,9 @@ Checks that bit us before, so do them up front:
 - **Sonar**: turn off "Automatic Analysis" for the project (Administration, Analysis Method), or the
   CI job fails with "CI analysis while Automatic Analysis is enabled". The `SONAR_TOKEN` secret must
   exist before the first pull request.
+- **Sonar test report**: do not set `sonar.testExecutionReportPaths` to a Vitest `junit.xml`; Sonar's generic
+  format differs and the scan fails with "Error during parsing of generic test execution report".
+  Coverage comes from `lcov.info`, which is enough.
 - **Actions can open the version PR**: in Settings, Actions, General, enable "Allow GitHub Actions to
   create and approve pull requests", or `release.yml` fails at "Creating pull request". Also set the
   repository variable `RELEASE_ENABLED=true` when the first release is ready.
