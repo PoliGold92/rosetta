@@ -58,6 +58,34 @@ All third-party actions are pinned by commit SHA; Dependabot keeps them current.
    Dependabot alerts, and a branch protection rule on `main` (pull request and review required,
    all checks required, signed commits, linear history, no force pushes).
 
+### Lessons from the first libraries
+
+Checks that bit us before, so do them up front:
+
+- **Sonar**: turn off "Automatic Analysis" for the project (Administration, Analysis Method), or the
+  CI job fails with "CI analysis while Automatic Analysis is enabled". The `SONAR_TOKEN` secret must
+  exist before the first pull request.
+- **Sonar test report**: do not set `sonar.testExecutionReportPaths` to a Vitest `junit.xml`; Sonar's generic
+  format differs and the scan fails with "Error during parsing of generic test execution report".
+  Coverage comes from `lcov.info`, which is enough.
+- **Actions can open the version PR**: in Settings, Actions, General, enable "Allow GitHub Actions to
+  create and approve pull requests", or `release.yml` fails at "Creating pull request". Also set the
+  repository variable `RELEASE_ENABLED=true` when the first release is ready.
+- **First npm publish**: Trusted Publishing cannot create the package, so publish `0.1.0` by hand with
+  `npm publish --access public --provenance=false` (provenance only works from CI). If the
+  `prepublishOnly` script fails on untracked local files, run the checks yourself and add
+  `--ignore-scripts`.
+- **Staged publishing**: if npm staged publishing is on for the package, a CI publish only
+  stages the version. Approve it with 2FA in the "Staged Packages" tab on npmjs.com (or
+  `npm stage approve <id>`); until then the version is not public even though the job is green.
+- **Licences**: dependency review only allows permissive licences, and that includes
+  devDependencies. Do not add MPL, GPL or similar tools, even for tests (for example `axe-core` is
+  MPL-2.0). Pick a permissive alternative or write the check yourself.
+- **Duplication gate**: Sonar fails the gate above 3% duplicated lines. Parallel language tables
+  (for example `en` and `it`) are flagged; build them from one table of pairs.
+- **Release PR**: merge `main` into `develop` first so the version and changelog match, then open
+  `develop` to `main` and use a merge commit, not a squash, to avoid conflicts on the next release.
+
 ## Rules for library code
 
 - No framework imports and no Node.js built-ins in `src/`: ESLint blocks both.
