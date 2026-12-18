@@ -20,6 +20,8 @@ concurrency:
 
 jobs:
   build:
+    # The template itself has no Pages site; libraries created from it do.
+    if: github.repository != 'PoliGold92/rosetta'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
